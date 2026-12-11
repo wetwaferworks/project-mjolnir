@@ -29,8 +29,13 @@ typedef struct gen_journal_record {
     const char *start;     /* starting checkpoint digest */
     const char *candidate; /* candidate checkpoint digest or "-" */
     const char *update;    /* trainable families + optimizer id */
-    const char *loss_pre;
-    const char *loss_post;
+    const char *loss_pre;  /* learn records reaching S10: L_val(start),
+                            * the acceptance baseline (S5.2.4). Records
+                            * written before the 2026-12-11 F-01
+                            * correction carried the training-batch
+                            * loss here instead; the line format is
+                            * unchanged and old records still verify. */
+    const char *loss_post; /* learn records: L_val(candidate) */
     const char *shift;
     const char *gates;
     const char *outcome;   /* accepted | rolled-back | aborted | ponder */

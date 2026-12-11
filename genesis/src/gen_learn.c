@@ -159,6 +159,7 @@ int gen_learn(gen_model *live, const gen_config *cfg_in,
     if (!live || !policy || !train_batch || !val_batch || !res)
         return -1;
     memset(res, 0, sizeof(*res));
+    res->loss_val_start = -1.0f;
     res->loss_post = -1.0f;
     char when[21];
     now_utc(when);
@@ -226,7 +227,9 @@ int gen_learn(gen_model *live, const gen_config *cfg_in,
     /* S3 CHECKPOINT_ESTABLISHED: the live model is the immutable
      * starting point; the candidate area starts empty. */
 
-    /* S4 FORWARD + S5 LOSS_EVALUATED */
+    /* S4 FORWARD + S5 LOSS_EVALUATED: the start state's loss on
+     * the TRAINING batch. Diagnostic only; the acceptance baseline
+     * is L_val(start), evaluated at S9 (S5.2.4). */
     state = GEN_LS_FORWARD;
     res->loss_pre = batch_loss_only(live, &cfg, train_batch, n_train);
 
@@ -314,14 +317,38 @@ int gen_learn(gen_model *live, const gen_config *cfg_in,
         }
     }
 
-    /* S9 POST_EVALUATED on the disjoint validation batch */
+    /* S9 POST_EVALUATED on the disjoint validation batch.
+     * The acceptance rule (GENESIS-ARCHITECTURE.md S5.2.4) compares
+     * L_val(candidate) against L_val(start): BOTH operands are
+     * evaluated here, on the same validation batch, through the
+     * same evaluation path and configuration, so the comparison is
+     * like with like. (F-01 correction, 2026-12-11: the baseline
+     * was previously res->loss_pre, the S5 TRAINING-batch loss,
+     * which made the threshold differ from the contracted one by
+     * the train/validation loss gap.) */
     state = GEN_LS_POST_EVALUATED;
+    res->loss_val_start = batch_loss_only(live, &cfg, val_batch,
+                                          n_val);
     res->loss_post = batch_loss_only(cand, &cfg, val_batch, n_val);
+
+    /* A nonfinite acceptance operand is a validation failure
+     * (S5.2.4: any validation failure retains the starting
+     * checkpoint): abort with the candidate discarded and the live
+     * model untouched, never accept. */
+    if (!isfinite(res->loss_val_start) || !isfinite(res->loss_post)) {
+        res->final_state = GEN_LS_ABORTED;
+        res->abort_state = state;
+        journal_abort(j, txn_id, when, pol.policy_id, bdig, startd,
+                      state, "nonfinite acceptance metric");
+        gen_model_free(cand);
+        for (int f = 0; f < GEN_FAM_COUNT; f++) free(grads[f]);
+        return 0;
+    }
 
     /* S10 JOURNALED, then S11 ACCEPTED or S11' ROLLED_BACK */
     state = GEN_LS_JOURNALED;
     int accepted =
-        (res->loss_post <= res->loss_pre + pol.eps_tol) ? 1 : 0;
+        (res->loss_post <= res->loss_val_start + pol.eps_tol) ? 1 : 0;
     if (j) {
         char upd[32];
         const char letters[GEN_FAM_COUNT + 1] = "LRCWAM";
@@ -331,14 +358,28 @@ int gen_learn(gen_model *live, const gen_config *cfg_in,
         char updbuf[48];
         snprintf(updbuf, sizeof updbuf, "fams=%s;opt=sgd", upd);
         char lpre[32], lpost[32], sh[32];
-        snprintf(lpre, sizeof lpre, "%.6f", (double)res->loss_pre);
+        /* For learn records the loss_pre/loss_post fields carry the
+         * acceptance operands themselves: L_val(start) and
+         * L_val(candidate), both on the validation batch (F-01
+         * correction). The notes spell the comparison out in full,
+         * including eps_tol and the S5 training loss, so the record
+         * shows exactly what was compared and decided. */
+        snprintf(lpre, sizeof lpre, "%.6f",
+                 (double)res->loss_val_start);
         snprintf(lpost, sizeof lpost, "%.6f", (double)res->loss_post);
         snprintf(sh, sizeof sh, "%.6g", maxshift);
+        char vdig[80];
+        batch_digest(val_batch, n_val, "actual", vdig);
         char notes[1200];
         snprintf(notes, sizeof notes,
-                 "freeze=F%d;adapter_trainable=%d;start=%s",
+                 "freeze=F%d;adapter_trainable=%d;start=%s;"
+                 "accept_rule=L_val(cand)<=L_val(start)+eps_tol;"
+                 "loss_val_start=%.6f;loss_val_cand=%.6f;"
+                 "eps_tol=%.6g;loss_train_start=%.6f;val_batch=%s",
                  pol.freeze_config, cfg.adapter_trainable_in_f1,
-                 startd);
+                 startd, (double)res->loss_val_start,
+                 (double)res->loss_post, (double)pol.eps_tol,
+                 (double)res->loss_pre, vdig);
         gen_journal_record rec;
         rec.txn = txn_id;
         rec.when = when;

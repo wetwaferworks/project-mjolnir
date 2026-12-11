@@ -103,6 +103,18 @@ GJN1|seq|prev|txn|when|kind|policy|grader|batch|start|candidate|update|loss_pre|
 - Appends verify the existing chain first and refuse on a broken chain
   (the S1 rule). Records are append-only: never edited, reordered, or
   deleted.
+- For `learn` records that reach S10, `loss_pre` and `loss_post` are
+  the acceptance operands of GENESIS-ARCHITECTURE.md §5.2.4:
+  `loss_pre` is L_val(start) and `loss_post` is L_val(candidate),
+  both evaluated on the validation batch, and the `notes` field
+  spells out the full comparison (`loss_val_start`, `loss_val_cand`,
+  `eps_tol`, plus the S5 training-batch loss and the validation
+  batch digest). Records written before the 2026-12-11 F-01
+  correction carried the training-batch loss in `loss_pre` instead;
+  the line format is unchanged, and those records remain verifiable
+  exactly as written. (F-01: Gizmo's Consolidated Technical
+  Disposition & Forward Research Directive, 2026-12-11, finding
+  F-01, found by Crew CG's independent verification.)
 - The miniature prototype implements this format in
   `genesis/src/gen_journal.c` and verifies chains in its test battery.
   The format is Genesis's own; it is **not** MJL1 and no MJL1 reader is
