@@ -1,0 +1,13 @@
+--- a/genesis/src/gen_backward.c
++++ b/genesis/src/gen_backward.c
+@@ -312,6 +312,10 @@
+                     gmu[64 + c] += wL * (dwL - tot);
+                     gmu[128 + c] += wR * (dwR - tot);
+                 }
++                /* NEGATIVE-CONTROL FAULT E (Crew GE): the right
++                 * side's writer route detached; the left side and
++                 * the readers are intact. */
++                memset(dAv[1], 0, sizeof dAv[1]);
+                 /* writers at cycle t, both sides (P5) */
+                 for (int side = 0; side < 2; side++) {
+                     const float *vcc = GEN_VCC_BLK(tC, b);

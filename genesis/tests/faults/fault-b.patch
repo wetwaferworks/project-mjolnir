@@ -1,0 +1,12 @@
+--- a/genesis/src/gen_backward.c
++++ b/genesis/src/gen_backward.c
+@@ -312,6 +312,9 @@
+                     gmu[64 + c] += wL * (dwL - tot);
+                     gmu[128 + c] += wR * (dwR - tot);
+                 }
++                /* NEGATIVE-CONTROL FAULT B (Crew GE): block 3's
++                 * writer route detached; all other blocks intact. */
++                if (b == 3) memset(dAv, 0, sizeof dAv);
+                 /* writers at cycle t, both sides (P5) */
+                 for (int side = 0; side < 2; side++) {
+                     const float *vcc = GEN_VCC_BLK(tC, b);
