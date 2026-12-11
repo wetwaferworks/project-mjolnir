@@ -7,10 +7,27 @@ this file.
 
 | Counterparty | Repository | Pinned commit |
 |---|---|---|
-| PCHIE (the harness) | `wetwaferworks/bolt-pch-ie` | `77e66219c462d1c900e35cfb8539e5d962740802` |
+| PCHIE (the harness) | `wetwaferworks/bolt-pch-ie` | `d20d50c6e7fd4105bcfd1f5f3294c0fc9492ce47` |
 | TensorBeing-Web (the embodiment carrying the `deliberate()` doorway) | `wetwaferworks/TensorBeing-Web` | `36b0dfc0f859f2bdb87db4c3d2731b767af017d9` |
 | TensorBeing (native embodiment) | `wetwaferworks/TensorBeing` | `8132e761adcf53e7cf4e467d49af9699258a2de4` |
-| NanoTensor Stream Engine (pack formats; touched at Phase VII only) | `wetwaferworks/NanoTensorStreamEngine-o2` | `8cde15ccaeb520564f0c5e9f5928e78cfe6b2312` |
+| NanoTensor Stream Engine (pack formats; touched at Phase VII only) | `wetwaferworks/NanoTensorStreamEngine-o2` | `0c63bb74ce1216c27d8ff21dc0ff1819c5e8611e` |
+
+Pin bumped: December 11, 2026 (Crew BN propagation run, Gizmo's
+Preliminary Technical Review checklist item 7, authorized by JD). The
+bolt pin moves `77e66219...` -> `d20d50c6...` (Merge Run 2's B1/B2/B3
+merges, Crew BL's DREAM seal layout 2, and the CLAIMS.md hygiene
+commit) and the NTSE pin moves `8cde15cc...` -> `0c63bb74...` (Merge
+Run 2's A1/A2/A3 merges). The TensorBeing-Web and TensorBeing pins were
+re-verified against their trees' mains at the time of this bump and
+remain current as written. Re-verification per the list below: (1) bolt
+allocated no new journal event codes in the span... the only
+`event_ledger.h` change is the comment recording the B10 speaker-tag
+ratification... so Genesis's journal-mapping fields stand unchanged;
+(2) bolt's hash-chain format and record framing are unchanged
+(`src/core/chain.c` byte-identical across the span), so the Genesis
+journal format and its mapping stand; (3) the web `deliberate()`
+doorway is untouched by this bump; (4) nothing PCHIE-visible changed on
+the Genesis side.
 
 Pin established: December 11, 2026, on branch
 `genesis/miniature-prototype`. Compatibility of this repository's main
