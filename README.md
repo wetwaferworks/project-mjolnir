@@ -82,7 +82,7 @@ These numbers come from this repository. They are not a leaderboard claim. Hashe
 - **The test bench**, on the tree this documentation describes: 34 of 34 Release tests, and 26 of 26 AddressSanitizer tests. See [Build and test](docs/guide/build-and-test.md).
 - **The classroom on toy policies** (complement scenario, seed 1, 2048 holdout mazes, scores in basis points, 10000 = every maze solved). The actor rose from 675 to 8308 over five kept rounds; both sides were restored in round 6 when the holdout got worse. The same scores appear with and without `--gpu`. The full table is on [the hemispheres page](docs/hemispheres.md#toy-results).
 - **Classroom then swap, versus the swap alone.** Over six toy runs (two scenarios, seeds 1 to 3), every pipeline run ended with a model stronger than the swap alone reached in eight rounds, by 95 to 354 basis points, and with fewer passes. The classroom does most of the work. Differences under about 100 basis points are close to noise, because the holdout mazes change between rounds.
-- **A real-model probe** (provisional), with Bolt E4B through PCHIE: the actor's holdout score on 117 states rose from 9230 to 9914 basis points in the first classroom round and then held there. Five ledger records verified. The gate now works those scores out itself from sealed sample sets; it no longer takes scores on the command line. Details are on [the hemispheres page](docs/hemispheres.md#real-models) and in PCHIE's [hemispheres doc](https://github.com/wetwaferworks/bolt-pch-ie/blob/main/docs/hemispheres.md).
+- **A real-model probe** (provisional), with Bolt E4B through PCHIE: the actor's holdout score on 117 states rose from 9230 to 9914 basis points in the first classroom round and then held there. Five ledger records verified. The gate now works those scores out itself from sealed sample sets; it no longer takes scores on the command line. Details are on [the hemispheres page](docs/hemispheres.md#real-models); on the PCHIE side the same format is carried by the [hemisphere sample-set header](https://github.com/wetwaferworks/bolt-pch-ie/blob/main/include/pchie_c/hemi_set.h) in Bolt PCHIE.
 
 ## Documentation
 
@@ -100,7 +100,7 @@ Start with the [documentation index](docs/README.md). The main pages:
 - [The left and right hemispheres](docs/hemispheres.md): the classroom and the hemisphere swap
 - [The C and CUDA port](docs/C-PORT.md)
 - [File formats](docs/FORMATS.md) and the [M1 formats and guide](docs/M1.md)
-- [Models Mjolnir consumes](docs/guide/models-and-formats.md): ternary, packed ternary and NanoQuant, with links to the PCHIE docs
+- [Models Mjolnir consumes](docs/guide/models-and-formats.md): ternary, packed ternary and NanoTensor packs, with links to the PCHIE and NTSE docs
 - [Model access](docs/MODEL-ACCESS.md): API keys in Windows Credential Manager, no OAuth
 - [Roadmap](docs/ROADMAP.md)
 - [Glossary](docs/guide/glossary.md)
