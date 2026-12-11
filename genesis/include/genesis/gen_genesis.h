@@ -249,8 +249,16 @@ int gen_policy_derive(gen_policy *p, const gen_config *cfg);
 typedef struct gen_learn_result {
     int final_state;        /* ACCEPTED, ROLLED_BACK, or ABORTED */
     int abort_state;        /* state in which an abort occurred */
-    float loss_pre;
-    float loss_post;        /* -1 when never evaluated */
+    float loss_pre;         /* S5 loss of the start state on the
+                             * TRAINING batch (diagnostic; not an
+                             * acceptance operand) */
+    float loss_val_start;   /* S9 loss of the start state on the
+                             * VALIDATION batch: the acceptance
+                             * baseline of S5.2.4. -1 when never
+                             * evaluated */
+    float loss_post;        /* S9 loss of the candidate on the
+                             * VALIDATION batch; -1 when never
+                             * evaluated */
     int grad_validated;     /* S7 verdict */
     char start_digest[65];
     char candidate_digest[65];
