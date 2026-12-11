@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Genesis (in conjunction, separate project)
+
+- Genesis, a separate project in conjunction with Project Mjolnir, is established in this tree under `genesis/`: its Phase I specification (formal architecture, shape inventory, ambiguity log, prototype charter, and the two directives it answers to), a README stating its separation from the M-stages, and GENESIS-PIN.md recording the PCHIE contract pin (bolt-pch-ie `77e6621`, TensorBeing-Web `36b0dfc`). Genesis has its own phase numbering and never takes an M-number; nothing in Mjolnir core depends on it. A miniature FP32 prototype of the specification follows on the same branch, behind the opt-in `MJ_GENESIS` CMake option (default OFF). This change is Genesis-internal: it changes nothing PCHIE-visible beyond the journal format documented in `genesis/docs/JOURNAL-MAPPING.md`.
+
 - Documentation: the README and guide rewritten to the current tree, for people first. The named stages remain M0 and M1; work after M1 (the C and CUDA port, the hemispheres, the hardened ledger) is described as Unreleased, which is how this changelog lists it. The next named stage on the roadmap is still M2. There is no M3, M4 or M5 in this repository.
 - The Python ledger takes the same writer token as C. `ledger.append` creates `<ledger>.writer` exclusively in the C format (with the process start stamp the C side uses to tell a live writer from a dead one), refuses at once when anyone holds it, cuts off its own bytes if the append fails, and gives the token back. Before this, Python appends ignored the token and could interleave with a C writer. Tests include C reporting a live Python writer as running and refusing to clear it.
 - On Windows, folder listings skip symbolic links and junctions, as they already did on Linux, so a link dropped into a working folder cannot point a listing at a file elsewhere. Readers of the ledger and other files now let a writer keep appending while they read.
