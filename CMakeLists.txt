@@ -196,7 +196,7 @@ if(MJ_GENESIS)
   else()
     target_compile_options(genesis PRIVATE ${MJ_WARN})
   endif()
-  foreach(gt test_genesis test_genesis_train)
+  foreach(gt test_genesis test_genesis_train test_genesis_grad)
     add_executable(${gt} genesis/tests/${gt}.c)
     target_link_libraries(${gt} PRIVATE genesis)
     target_include_directories(${gt} PRIVATE genesis/tests tests)
@@ -206,6 +206,16 @@ if(MJ_GENESIS)
     add_test(NAME ${gt} COMMAND ${gt})
     set_tests_properties(${gt} PROPERTIES ENVIRONMENT "${MJ_TEST_ENV}" TIMEOUT 1800)
   endforeach()
+  # Permanent negative controls (Gizmo F-03): scripted fault injection
+  # proving the gradient battery catches detachment. The script builds
+  # sacrificial copies of the tree; it never touches this build.
+  if(UNIX)
+    add_test(NAME test_genesis_negative_controls
+      COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/genesis/tests/run_negative_controls.sh
+              ${CMAKE_CURRENT_SOURCE_DIR})
+    set_tests_properties(test_genesis_negative_controls
+      PROPERTIES TIMEOUT 3600)
+  endif()
 endif()
 
 # MSVC's AddressSanitizer runtime is a DLL beside the compiler; put a copy

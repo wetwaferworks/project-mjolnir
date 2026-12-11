@@ -118,3 +118,26 @@ Crew CB returns: the implementation; the §5 gradient-verification report (with 
 ---
 
 *End of PROTOTYPE-CHARTER.md.*
+
+---
+
+## Errata (appended 2026-12-11, Crew GE; the text above is unchanged)
+
+**E-1 — §5, probe g9: what discriminates frozen from detached.**
+The g9 row describes the test as "∇θL via the workspace path is
+nonzero and finite-difference-matching (§5.1's discriminating
+test)". Crew CG's independent verification (fault injection,
+2026-12-11) showed the finite-difference matching does not
+discriminate at miniature gradient magnitudes: with the workspace
+chain fully detached, every per-scalar FD probe still passed
+(relative error ≤ 2.38e-04 against the §5 tolerance of 1e-3, whose
+denominator max(1, |fd|) makes it an absolute 1e-3 test against
+~1e-4 gradients). The discrimination is carried by the aggregate
+nonzero-norm assertion on ∇θL and by the F1 update check. Gizmo's
+Consolidated Technical Disposition, finding F-03, directs the
+correction and the strengthening: scale-aware FD, per-path norm
+assertions, exact-zero controls, an exact-identity check, and the
+injected faults preserved as permanent negative controls
+(`genesis/tests/test_genesis_grad.c`,
+`genesis/tests/run_negative_controls.sh`). Full statement:
+[GRADIENT-DISCRIMINATION.md](GRADIENT-DISCRIMINATION.md).

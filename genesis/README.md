@@ -33,6 +33,18 @@ gate discipline by adjacency.
   split-information communication task, and a matched conventional
   control (Variant E). It proves mathematics, not speed; it makes no
   superiority, novelty, or awareness claims.
+- **Phase I — gradient discrimination strengthened** on branch
+  `genesis/ge-discriminator-2026-12-11` (Crew GE, under Gizmo's
+  Consolidated Disposition F-03): Crew CG's verification showed the
+  charter's per-scalar FD check cannot by itself distinguish a
+  detached backward from a correct one at miniature magnitudes.
+  `tests/test_genesis_grad.c` adds per-path norm floors, exact-zero
+  controls, an exact-identity gradient check, and scale-aware FD;
+  `tests/run_negative_controls.sh` preserves five injected faults
+  (complete and partial detachment, a scaled gradient) as permanent
+  negative controls. The corrected explanation is in
+  [docs/GRADIENT-DISCRIMINATION.md](docs/GRADIENT-DISCRIMINATION.md);
+  PROTOTYPE-CHARTER.md carries it as an appended errata.
 - Later phases (foundational learning at larger scale, the
   Nemotron-family Metacognate seat, PCHIE learning integration,
   NanoTensor representation work) wait for the prototype's independent

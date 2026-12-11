@@ -1,0 +1,12 @@
+--- a/genesis/src/gen_backward.c
++++ b/genesis/src/gen_backward.c
+@@ -265,6 +265,9 @@
+         }
+     }
+ 
++    /* NEGATIVE-CONTROL FAULT A (Crew GE): stop-gradient at the
++     * adapter boundary; the gradient into W3 is discarded. */
++    memset(ws->dW, 0, GEN_WSIZE * sizeof(float));
+     /* ---- cycles, descending (P4-P8) ---- */
+     for (int t = tr->cycles - 1; t >= 0; t--) {
+         memset(ws->dWp, 0, GEN_WSIZE * sizeof(float));

@@ -1,0 +1,13 @@
+--- a/genesis/src/gen_backward.c
++++ b/genesis/src/gen_backward.c
+@@ -241,6 +241,10 @@
+             }
+         }
+     }
++    /* NEGATIVE-CONTROL FAULT D (Crew GE): the adapter-bound
++     * gradient is halved; every path stays connected but every
++     * workspace-chain magnitude is wrong by 2x. */
++    for (int o = 0; o < GEN_DA; o++) da[o] *= 0.5f;
+     /* adapter (P2) and into the final workspace (P3) */
+     {
+         float *gwa = GEN_ADA_WA(gA);
