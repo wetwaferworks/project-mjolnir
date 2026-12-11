@@ -124,7 +124,16 @@ control passes only when the strengthened battery fails on every
 fault with its named discriminating check among the failures. The
 charter battery's verdicts are recorded for the record.
 
-<!-- RESULTS-TABLE: filled from the 2026-12-11 GE run -->
+Results, Crew GE run of December 11, 2026 (script exit 0; the
+unfaulted tree passes both batteries first):
+
+| Fault | What it breaks | Charter battery | GE battery | Caught by |
+|---|---|---|---|---|
+| A | complete detachment at the adapter boundary (CG's fault) | fails, 2 failures | fails, 84 failures | ‖∇θL‖ floor and every per-path floor below it |
+| B | block 3's writer route only | **passes (not caught)** | fails, 7 failures | per-block writer floors for block 3 |
+| C | the P6 reader return (context gradients discarded) | **passes (not caught)** | fails, 20 failures | per-block reader floors |
+| D | adapter gradient halved; nothing detached | **passes (not caught)** | fails, 6 failures | scale-aware FD only — every norm floor still passes |
+| E | the right side's writer route only | **passes (not caught)** | fails, 37 failures | ‖∇θR‖ floor and the right-side per-block floors |
 
 Fault D is the instructive one: nothing is detached, every norm
 floor still passes, and only the scale-aware FD layer sees that the
