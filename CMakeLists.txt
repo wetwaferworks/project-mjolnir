@@ -118,7 +118,13 @@ foreach(t test_hash test_store test_ledger test_ledger_writer test_score test_up
     target_compile_options(${t} PRIVATE -Wall -Wextra -Wno-format-truncation)
   endif()
   add_test(NAME ${t} COMMAND ${t})
-  set_tests_properties(${t} PROPERTIES ENVIRONMENT "${MJ_TEST_ENV}" TIMEOUT 120)
+  # Provisional timeout raised 120 -> 600 s (2026-12-11, JD authorized on
+  # Gizmo's recommendation): on a loaded bench test_hemi alone has been
+  # observed at 323 s, so 120 s produced false timeout failures that all
+  # passed on re-run. Per-test durations are still printed by ctest on
+  # every run, so a real regression in duration stays visible; the timeout
+  # is a ceiling, not a hiding place.
+  set_tests_properties(${t} PROPERTIES ENVIRONMENT "${MJ_TEST_ENV}" TIMEOUT 600)
 endforeach()
 
 add_executable(mj_fuzz tests/fuzz/mj_fuzz.c)
