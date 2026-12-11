@@ -174,6 +174,40 @@ set_tests_properties(tool_nightly PROPERTIES DEPENDS tool_nap)
 set_tests_properties(tool_ledger_verify PROPERTIES DEPENDS tool_nightly)
 set_tests_properties(tool_refuses_live tool_refuses_no_dry_run PROPERTIES DEPENDS tool_ledger_verify)
 
+# ---- Genesis (separate project, in conjunction) ----
+# Genesis lives under genesis/ with its own phase numbering; it is not
+# a Mjolnir stage and nothing in Mjolnir core depends on it. Its build
+# is opt-in: with MJ_GENESIS=OFF (the default) the M0/M1 build and its
+# test suite are exactly as they were without Genesis.
+option(MJ_GENESIS "Build the Genesis miniature prototype" OFF)
+if(MJ_GENESIS)
+  add_library(genesis STATIC
+    genesis/src/gen_model.c
+    genesis/src/gen_forward.c
+    genesis/src/gen_backward.c
+    genesis/src/gen_journal.c
+    genesis/src/gen_learn.c
+    genesis/src/gen_tasks.c
+    genesis/src/gen_e.c)
+  target_include_directories(genesis PUBLIC genesis/include PRIVATE genesis/src)
+  target_link_libraries(genesis PUBLIC mjolnir)
+  if(NOT MSVC)
+    target_compile_options(genesis PRIVATE ${MJ_WARN} -ffp-contract=off)
+  else()
+    target_compile_options(genesis PRIVATE ${MJ_WARN})
+  endif()
+  foreach(gt test_genesis test_genesis_train)
+    add_executable(${gt} genesis/tests/${gt}.c)
+    target_link_libraries(${gt} PRIVATE genesis)
+    target_include_directories(${gt} PRIVATE genesis/tests tests)
+    if(NOT MSVC)
+      target_compile_options(${gt} PRIVATE -Wall -Wextra -Wno-format-truncation)
+    endif()
+    add_test(NAME ${gt} COMMAND ${gt})
+    set_tests_properties(${gt} PROPERTIES ENVIRONMENT "${MJ_TEST_ENV}" TIMEOUT 1800)
+  endforeach()
+endif()
+
 # MSVC's AddressSanitizer runtime is a DLL beside the compiler; put a copy
 # beside the test programs so they start.
 if(MSVC AND MJ_SANITIZE)
