@@ -47,6 +47,6 @@ There is no stage called M3, M4 or M5 in this repository. If a larger milestone 
 - It does not touch PCHIE's official runners or records. An edited model stays in its working copy.
 - It does not store weights, run data or ledgers in this repository.
 - It does not give the model tools. The model only plays the game it is being taught.
-- It does not convert or pack models. Ternary, packed ternary and NanoQuant are prepared by PCHIE; Mjolnir [consumes them](models-and-formats.md).
+- It does not convert or pack models. Ternary and packed ternary are prepared by PCHIE, and .nq2 packs by the NanoTensor Stream Engine (NTSE); Mjolnir [consumes them](models-and-formats.md).
 
 Next: [Architecture](architecture.md).
