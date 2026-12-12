@@ -38,6 +38,7 @@ void gen_config_init(gen_config *c) {
     c->cycles = GEN_CYCLES;
     c->comm_disabled = 0;
     c->abort_after_cycle = -1;
+    c->adapter_bound_diag = 0; /* Crew GH diagnostic; off by default */
 }
 
 int gen_logical_block_layer(int l_phys, int b) {

@@ -241,6 +241,23 @@ static float backward_ws(const gen_model *m, const gen_config *cfg,
             }
         }
     }
+    /* Crew GH bounded-adapter diagnostic: da currently holds
+     * dL/d(a_bounded); chain through the bound so it becomes
+     * dL/d(a_pre) before the adapter gradients are formed.
+     * Mode 1 (tanh): multiply by (1 - a^2). Mode 2 (rms norm,
+     * active branch): da := s * (da - a * (a . da) / GEN_DA),
+     * the transpose of the forward Jacobian s * (I - a a^T / D)
+     * (the Jacobian is symmetric). */
+    if (tr->abound == 1) {
+        for (int k = 0; k < GEN_DA; k++)
+            da[k] *= 1.0f - tr->a[k] * tr->a[k];
+    } else if (tr->abound == 2 && tr->anorm_active) {
+        float adot = 0.0f;
+        for (int k = 0; k < GEN_DA; k++) adot += tr->a[k] * da[k];
+        float coef = adot / (float)GEN_DA;
+        for (int k = 0; k < GEN_DA; k++)
+            da[k] = tr->anorm_scale * (da[k] - tr->a[k] * coef);
+    }
     /* adapter (P2) and into the final workspace (P3) */
     {
         float *gwa = GEN_ADA_WA(gA);

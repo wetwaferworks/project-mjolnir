@@ -59,6 +59,9 @@ typedef struct gen_trace {
     int target;
     int cycles;
     int comm; /* 0 when comm_disabled (F4 semantics) */
+    int abound; /* adapter_bound_diag mode: 0 off, 1 tanh, 2 rms-norm */
+    float anorm_scale; /* mode 2: 1/rms(a_pre) when active, else 1 */
+    int anorm_active;  /* mode 2: normalization branch taken */
     float emb[2][GEN_TMAX * GEN_DS];
     float h[GEN_CYCLES][2][GEN_NB][GEN_TMAX * GEN_DS];
     float ctx[GEN_CYCLES][2][GEN_NB][GEN_DS]; /* injected in cycle t */
