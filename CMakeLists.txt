@@ -186,6 +186,7 @@ if(MJ_GENESIS)
     genesis/src/gen_forward.c
     genesis/src/gen_backward.c
     genesis/src/gen_journal.c
+    genesis/src/gen_audit.c
     genesis/src/gen_learn.c
     genesis/src/gen_tasks.c
     genesis/src/gen_e.c)
@@ -196,7 +197,7 @@ if(MJ_GENESIS)
   else()
     target_compile_options(genesis PRIVATE ${MJ_WARN})
   endif()
-  foreach(gt test_genesis test_genesis_train test_genesis_learn_auth)
+  foreach(gt test_genesis test_genesis_train test_genesis_learn_auth test_genesis_audit)
     add_executable(${gt} genesis/tests/${gt}.c)
     target_link_libraries(${gt} PRIVATE genesis)
     target_include_directories(${gt} PRIVATE genesis/tests tests)

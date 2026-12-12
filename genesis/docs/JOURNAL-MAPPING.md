@@ -120,3 +120,69 @@ GJN1|seq|prev|txn|when|kind|policy|grader|batch|start|candidate|update|loss_pre|
   The format is Genesis's own; it is **not** MJL1 and no MJL1 reader is
   expected to parse it. Whether the two unify is the Phase VI question
   this mapping exists to inform.
+
+## 4. The companion registry journal (GREG1), Phase I/II
+
+The validation-reuse and independent-audit protocol
+(`docs/AUDIT-PROTOCOL.md`) requires records GJN1 does not carry:
+dataset registrations, acceptance-set query spends, audits, holds,
+releases, quarantines, publications, and access declarations. Per
+AUDIT-PROTOCOL.md §5.3, until a GJN1 revision is enacted those
+records live in a **companion registry journal**: its own
+hash-chained append-only file, conventionally a sibling of the
+GJN1 journal. GJN1 is **not** revised by this step — the line
+format of §3 is unchanged and journals written before the protocol
+existed verify exactly as before.
+
+One record per line, pipe-delimited, hash-chained exactly as GJN1:
+
+```
+GREG1|seq|prev|gjn_seq|gjn_hash|kind|when|<kind fields>|impl|pver|hash
+```
+
+- `seq` counts from 1 per companion file; `prev` and `hash` follow
+  the GJN1 rule (SHA-256 of every byte before the final `|hash`).
+- `gjn_seq` / `gjn_hash` cross-link the record to the GJN1 chain:
+  the sequence number and hash of the GJN1 record the companion
+  record belongs to (`0` / `-` when there is none — registry records
+  written between transactions link to the GJN1 head at that
+  moment). A `spend` record links to the `learn` record whose S9
+  evaluation it accounts.
+- `impl` is the originating implementation identity and version
+  (`genesis-miniature 1.2.0` at this writing) and `pver` the
+  acceptance-policy version in force for the record (GZ-01).
+  Journals written before versioned provenance existed carry
+  neither, which is precisely what the classifier
+  (`gen_journal_classify`) reads when it declines to grant them
+  authorization validity: structural and historical validity stand,
+  authorization validity is not inherited.
+- Fields never contain `|` or a newline; `-` means absent.
+  Appends verify the existing chain first and refuse on a broken
+  chain. Records are append-only.
+
+Kind fields, in order:
+
+| kind | fields |
+|---|---|
+| `dataset` | event (`register`/`retire`/`burn`/`exhausted`/`milestone-50`/`milestone-80`), dataset id, role, status after, content hash, example-set hash, n, budget, per-example hashes (comma-separated, sorted; `-` on non-register events), detail (registration: `source;provenance`; events: the cause) |
+| `spend` | lineage, ACCEPT dataset id, its content hash, queries before, queries after, acceptance ordinal (`-1` when not accepted), outcome, candidate digest, audit regime reference (`U id:U hash:last audit companion seq`), measured `s` estimate or `-` |
+| `audit` | lineage, trigger, A id, A hash, U id, U hash, baseline checkpoint digest, current checkpoint digest, n_A, n_U, dA, dU, G, SE_G, z_G, z_U, dP, probe cross-check (`ok`/`suspect`), low-power flag, verdict, hold state after |
+| `hold` | lineage, cause, detail |
+| `release` | lineage, releasing authority, detail |
+| `quarantine` | lineage, segment first ordinal, segment last ordinal, reverted-to digest, decision |
+| `publish` | checkpoint parameter digest, result (`granted`/`refused`), producing acceptance ordinal, detail |
+| `access` | dataset id, access kind (`query`, `audit`, `indirect-tuning`, `indirect-selection`, `indirect-early-stop`, `indirect-architecture`, `indirect-influence`), detail |
+
+Verdicts in `audit` records are the deterministic function of
+AUDIT-PROTOCOL.md §4.4 applied to the journaled inputs
+(`gen_audit_verdict_fn`), so any reviewer can recompute them.
+One completion of that table is recorded here for review: the cell
+(2 < z_G ≤ 3, z_U > −2, G ≥ delta_min) is unnamed in §4.4; this
+implementation returns WARN there (claims corrected to the audited
+figure, interval halved), never FREEZE below the table's z_G > 3
+bar.
+
+The miniature prototype implements this format in
+`genesis/src/gen_audit.c` and exercises it in
+`genesis/tests/test_genesis_audit.c` against the properties
+P-1..P-12 of AUDIT-PROTOCOL.md §9.
