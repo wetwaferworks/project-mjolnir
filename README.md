@@ -127,7 +127,8 @@ Every folder has its own README that says what it holds and how it fits.
 - Project Mjolnir, its design, the dreaming cycle and every decision in it: **JD** (Jaydee Wetwork), Wet Wafer Works.
 - Architecture and operation report: **Elfie** (Muse Wonder), registrar.
 - UML design documents the designs were based on: **Elfie** (Muse Wonder)
-- Implementation brief (operational reasoning, planning, memory, preferences and orchestration): **Gizmo**, a.k.a. **Luna** (ChatGPT Luna 6).
+- Implementation brief (operational reasoning, planning, memory, preferences and orchestration): **Gizmo** (G.I.Z.M.O., Guided Intelligence for Zero-bias Methodical Observation; OpenAI ChatGPT, GPT-6.2 Astra).
+- Early development contributions: **Luna** (L.U.N.A., Learning Uniquely Neural Architecture; OpenAI Codex).
 - Contributors: **Helia** (Google Hydrogen), and **Flash Gordon**, a.k.a. **Quicksilver** (Gemini Flash Lite 3.5).
 - The left and right hemispheres: the idea is **Jaydee Wetwork**'s; mutual-learning and distillation research is the background.
 - The real-weight edit method builds on the open ROME paper: Kevin Meng, David Bau, Alex Andonian and Yonatan Belinkov, "Locating and Editing Factual Associations in GPT", NeurIPS 2022 ([arXiv:2202.05262](https://arxiv.org/abs/2202.05262)).
