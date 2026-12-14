@@ -204,7 +204,6 @@ if(MJ_GENESIS)
     target_compile_options(genesis PRIVATE ${MJ_WARN})
   endif()
   foreach(gt test_genesis test_genesis_train test_genesis_learn_auth test_genesis_grad test_genesis_audit test_genesis_gh test_genesis_oracle)
->>>>>>> origin/genesis/gf-oracle-2026-12-11
     add_executable(${gt} genesis/tests/${gt}.c)
     target_link_libraries(${gt} PRIVATE genesis)
     target_include_directories(${gt} PRIVATE genesis/tests tests)
