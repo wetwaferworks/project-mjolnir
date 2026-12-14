@@ -190,6 +190,27 @@ static void metacognate(const float *tm, const float *ta,
             acc += WA[o * (GEN_NB * GEN_D) + k] * tr->cm[k];
         tr->a[o] = acc;
     }
+    if (tr->abound == 1) {
+        /* Crew GH bounded-adapter diagnostic, mode 1: keep the
+         * adapter output inside the downstream tanh's live range
+         * with an elementwise tanh. The backward applies the
+         * matching (1 - a^2) factor. */
+        for (int o = 0; o < GEN_DA; o++) tr->a[o] = tanhf(tr->a[o]);
+    } else if (tr->abound == 2) {
+        /* Crew GH diagnostic, mode 2: non-saturating bound. Scale
+         * the adapter output so its rms is at most 1; direction is
+         * preserved and the Jacobian (applied in the backward) is
+         * s * (I - a a^T / GEN_DA) with s = 1/rms(a_pre), which is
+         * nonzero whenever the branch is active. */
+        float ss = 0.0f;
+        for (int o = 0; o < GEN_DA; o++) ss += tr->a[o] * tr->a[o];
+        float rms = sqrtf(ss / (float)GEN_DA);
+        tr->anorm_active = (rms > 1.0f);
+        tr->anorm_scale = tr->anorm_active ? 1.0f / rms : 1.0f;
+        if (tr->anorm_active)
+            for (int o = 0; o < GEN_DA; o++)
+                tr->a[o] *= tr->anorm_scale;
+    }
     const float *W1 = GEN_MC_W1(tm);
     const float *b1 = GEN_MC_B1(tm);
     const float *W2 = GEN_MC_W2(tm);
@@ -234,6 +255,7 @@ float gen_trace_forward_swap(const gen_model *m, const gen_config *cfg,
     tr->target = ex->target;
     tr->cycles = cfg->cycles;
     tr->comm = cfg->comm_disabled ? 0 : 1;
+    tr->abound = cfg->adapter_bound_diag;
     /* W0 = 0 (already, from the memset): stateless per transaction,
      * A-19's adopted recommendation, exposed in gen_config. */
     for (int t = 0; t < cfg->cycles; t++) {

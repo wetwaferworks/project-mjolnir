@@ -101,6 +101,24 @@ typedef struct gen_config {
                                   * an explicit ABORTED journal record
                                   * and no fabricated later workspace
                                   * (VCC-SLM S8; test V-05). */
+    int adapter_bound_diag;      /* Crew GH diagnostic switch, default
+                                  * 0 (off): 1 bounds the adapter
+                                  * output elementwise, a := tanh(a),
+                                  * in the shared forward, with the
+                                  * matching (1 - a^2) factor in the
+                                  * backward; 2 instead normalizes
+                                  * it, a := a / rms(a) whenever
+                                  * rms(a) > 1 (a non-saturating
+                                  * bound), with the matching
+                                  * projection Jacobian in the
+                                  * backward. A labeled Phase II
+                                  * diagnostic for the
+                                  * adapter-saturation mechanism
+                                  * (Crew GG), NOT an adopted
+                                  * architecture change. With the
+                                  * flag off every result is
+                                  * bit-identical to the pinned
+                                  * baseline. */
 } gen_config;
 
 void gen_config_init(gen_config *c);
