@@ -208,7 +208,11 @@ if(MJ_GENESIS)
     target_link_libraries(${gt} PRIVATE genesis)
     target_include_directories(${gt} PRIVATE genesis/tests tests)
     if(NOT MSVC)
-      target_compile_options(${gt} PRIVATE -Wall -Wextra -Wno-format-truncation)
+      # -ffp-contract=off, matching the genesis library above:
+      # the Genesis tests pin bit-exact digests, so no TU in
+      # the test may fuse multiply-adds either (genesis/tests/
+      # support headers compute floats of their own).
+      target_compile_options(${gt} PRIVATE -Wall -Wextra -Wno-format-truncation -ffp-contract=off)
     endif()
     add_test(NAME ${gt} COMMAND ${gt})
     set_tests_properties(${gt} PROPERTIES ENVIRONMENT "${MJ_TEST_ENV}" TIMEOUT 1800)

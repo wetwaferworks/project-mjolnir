@@ -47,7 +47,36 @@ static int checks = 0;
 
 /* Digests recorded on the pinned baseline c67711c (Crew GD tip),
  * model seed 42, default config, before the diagnostic switch
- * existed (Crew GH scratch witness, 2026-12-11). */
+ * existed (Crew GH scratch witness, 2026-12-11).
+ *
+ * Pin provenance and floating-point regime (added 2026-12-18,
+ * GH pin review): the values below are the digests the baseline
+ * produces under the repository's canonical build, in which the
+ * Genesis library is compiled with floating-point contraction
+ * OFF (the top-level CMakeLists adds -ffp-contract=off for the
+ * genesis target on non-MSVC compilers; MSVC's default
+ * /fp:precise likewise does not contract). Recording
+ * environment: Linux x86-64, gcc, CMake Release build of
+ * c67711c, 2026-12-11; re-verified bit-identical at eb1f360
+ * under the same regime on 2026-12-18 (gcc 13.3, Release,
+ * Debug and unoptimized CMake builds all agree).
+ *
+ * These are bit-identity pins, so they are only meaningful in
+ * that FP regime. A build that lets the compiler fuse
+ * multiply-adds into FMAs (for example a hand-rolled gcc build
+ * with -march=native or -mfma, where the default -std=gnu*
+ * dialect sets -ffp-contract=fast) computes slightly different
+ * floats and fails exactly the five digest checks in this file
+ * (case 2's four and case 5's mode-2-inactive check) on
+ * unmodified baseline and HEAD code alike; verified
+ * 2026-12-18. There is no single "FMA-regime" digest set to
+ * pin instead: gcc's FMA-contracted builds agree with each
+ * other here, but clang's contracted build produces a third
+ * set of digests, so per-regime pinning would chase every
+ * compiler's code generation. If the five digest checks fail
+ * together while everything else passes, suspect the build's
+ * FP regime before suspecting the code: rebuild through the
+ * repository's CMake, which pins the regime. */
 static const char *BASE_T2_EX0_W3 =
     "17e9501053b04b2ddfce58524cf6ebe14ec7b1c899dd9f1ed814aa1eed3f7e96";
 static const char *BASE_T2_EX0_A =
@@ -88,9 +117,13 @@ int main(void) {
         gen_forward_result r;
         gen_forward(m, &cfg, &te2.ex[0], &r, NULL, NULL, NULL);
         CHECK(strcmp(r.w_digest[3], BASE_T2_EX0_W3) == 0,
-              "T2 ex0 W3 digest drifted from the pinned baseline");
+              "T2 ex0 W3 digest drifted from the pinned baseline "
+              "(if all five digest checks fail together, check "
+              "the build's FP regime first: see the pin "
+              "provenance note above)");
         CHECK(strcmp(r.a_digest, BASE_T2_EX0_A) == 0,
-              "T2 ex0 adapter digest drifted from the pinned baseline");
+              "T2 ex0 adapter digest drifted from the pinned "
+              "baseline (FP-regime note above)");
         gen_forward(m, &cfg, &te2.ex[5], &r, NULL, NULL, NULL);
         CHECK(strcmp(r.w_digest[3], BASE_T2_EX5_W3) == 0,
               "T2 ex5 W3 digest drifted from the pinned baseline");
