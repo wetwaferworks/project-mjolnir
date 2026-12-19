@@ -1,0 +1,15 @@
+--- a/genesis/src/gen_backward.c
++++ b/genesis/src/gen_backward.c
+@@ -355,6 +355,12 @@
+                       tr, ws, t, 0, grads[GEN_FAM_THETA_L]);
+         hemi_backward(gen_model_params_const(m, GEN_FAM_THETA_R),
+                       tr, ws, t, 1, grads[GEN_FAM_THETA_R]);
++        /* NEGATIVE-CONTROL FAULT C (Crew GE): the context
++         * gradients are discarded before the readers (P6) can
++         * consume them; reader parameters and the reader return
++         * into W_t receive nothing. */
++        memset(ws->dctx, 0, (size_t)GEN_CYCLES * 2 * GEN_NB
++                            * GEN_DS * sizeof(float));
+         /* readers (P6): context gradients at cycle t flow into W_t */
+         if (tr->comm && t >= 1) {
+             for (int side = 0; side < 2; side++) {
